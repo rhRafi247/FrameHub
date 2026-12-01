@@ -1,8 +1,16 @@
 import { Geist, Oswald } from "next/font/google";
+import type { Metadata } from "next";
 
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
+import Navbar from "@/components/Navbar";
+
+export const metadata: Metadata = {
+  title: "FrameHub",
+  description:
+    "Discover and book 4,800+ vetted production spaces — soundstages, photo studios, and LED volumes — for filmmakers and photographers.",
+};
 
 const geist = Geist({ 
   subsets: ["latin"], 
@@ -32,7 +40,12 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <Navbar />
+        <ThemeProvider>
+          
+          {children}
+
+        </ThemeProvider>
       </body>
     </html>
   );
