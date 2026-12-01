@@ -13,13 +13,9 @@ import { cn } from "@/lib/utils"
 
 const categories = [
   "Photo Studio",
-  "Film Stage",
   "Sound Stage",
   "Podcast Lounge",
   "Music Suite",
-  "Workshop",
-  "Green Screen Stage",
-  "Rehearsal Room",
 ]
 
 const amenitiesList = [

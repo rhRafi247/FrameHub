@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Aperture, Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "Home", href: "#", active: true },
-  { label: "Explore Studios", href: "#explore" },
+  { label: "Home", href: "/", active: true },
+  { label: "Explore Studios", href: "/explore-studios" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "About Us", href: "#about" },
 ];
