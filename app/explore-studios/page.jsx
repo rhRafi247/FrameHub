@@ -13,6 +13,7 @@ export default async function ExploreStudios() {
     // API offline — render the page with an empty list instead of crashing.
     console.error("Could not reach studio API at localhost:5000")
   }
+  console.log(studios)
 
   return (
     <>

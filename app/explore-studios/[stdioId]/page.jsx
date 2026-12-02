@@ -231,6 +231,7 @@ export default async function StudioDetails({ params }) {
                 hourlyRate={studio.hourlyRate}
                 deposit={studio.deposit}
                 capacity={studio.capacity}
+                studio={studio}
               />
             </div>
           </div>

@@ -2,16 +2,35 @@
 
 import { useState } from "react"
 import { CheckCircle2, ShieldCheck, Users } from "lucide-react"
-
+import { authClient } from "@/app/lib/auth-client"
 const hourOptions = [1, 2, 3, 4, 6, 8, 12]
 
-export default function BookingCard({ hourlyRate, deposit, capacity }) {
+export default function BookingCard({ hourlyRate, deposit, capacity, studio }) {
   const [hours, setHours] = useState(4)
   const [requested, setRequested] = useState(false)
 
   const rate = Number(hourlyRate) || 0
   const fee = Number(deposit) || 0
   const total = rate * hours
+
+  const {_id, ...restOfStudio} = studio
+  const handleBooking = async()=>{
+    const { data: session, error } = await authClient.getSession()
+    const userEmail = session?.user.email
+    console.log(session)
+    const bookingData = {
+      ...restOfStudio,
+      userEmail
+    }
+    console.log(bookingData)
+    const res = fetch('http://localhost:5000/studio-booking', {
+      method: "POST",
+      headers: {
+        'Content-Type':'application/json'
+      },
+      body: JSON.stringify(bookingData)
+    })
+  }
 
   return (
     <aside className="rounded-2xl border border-black/5 bg-white p-6 shadow-sm">
@@ -57,29 +76,17 @@ export default function BookingCard({ hourlyRate, deposit, capacity }) {
       {/* CTA */}
       <button
         type="button"
-        onClick={() => setRequested(true)}
-        disabled={requested}
+        onClick={()=>handleBooking()}
         className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
           requested
             ? "cursor-default bg-[#ecfdf5] text-[#059669]"
             : "bg-[#4f46e5] text-white shadow-sm shadow-[#4f46e5]/25 hover:bg-[#4338ca]"
         }`}
       >
-        {requested ? (
-          <>
-            <CheckCircle2 className="size-4" />
-            Request sent
-          </>
-        ) : (
-          "Request to Book"
-        )}
+        Add to Book List
       </button>
 
-      {requested && (
-        <p className="mt-3 text-center text-xs text-[#059669]">
-          The host will confirm your booking shortly.
-        </p>
-      )}
+      
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-gray-400">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#4f46e5]" />
