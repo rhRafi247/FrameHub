@@ -1,5 +1,4 @@
 import FeaturedSpaces from "@/components/FeaturedSpaces"
-import Footer from "@/components/Footer"
 import HomeBanner from "@/components/HomeBanner"
 import HostCta from "@/components/HostCta"
 import HowItWorks from "@/components/HowItWorks"
@@ -13,7 +12,7 @@ export default function Page() {
       <FeaturedSpaces />
       <HowItWorks />
       <HostCta />
-      <Footer />
+      
     </>
   )
 }

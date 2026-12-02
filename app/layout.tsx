@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer"
 
 export const metadata: Metadata = {
   title: "FrameHub",
@@ -46,6 +47,7 @@ export default function RootLayout({
           {children}
 
         </ThemeProvider>
+        <Footer />
       </body>
     </html>
   );
