@@ -3,15 +3,17 @@
 import { useState } from "react"
 import { Aperture, LogOut, Menu, X } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { signOut, useSession } from "@/app/lib/auth-client"
 
 const navLinks = [
-  { label: "Home", href: "/", active: true },
+  { label: "Home", href: "/" },
   { label: "Explore Studios", href: "/explore-studios" },
   { label: "Booking List", href: "/booking-list" },
   { label: "My Studio", href: "/my-studio" },
 ]
+
+const normalizePath = (path) => (path.length > 1 ? path.replace(/\/+$/, "") : path)
 
 function UserAvatar({ user, failedImageSrc, onImageError }) {
   const showImage = Boolean(user?.image && failedImageSrc !== user.image)
@@ -23,8 +25,8 @@ function UserAvatar({ user, failedImageSrc, onImageError }) {
   if (showImage) {
     return (
       // User photo URLs from sign-up can come from any host not listed in next.config.ts.
-      // eslint-disable-next-line @next/next/no-img-element
       <Link href={'/profile'}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
         src={user.image}
         alt={user.name || "User avatar"}
@@ -49,8 +51,17 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [failedImageSrc, setFailedImageSrc] = useState(null)
   const router = useRouter()
+  const pathname = usePathname()
   const { data: session, isPending } = useSession()
   const user = session?.user
+
+  // Home is only active at "/", other links also stay active on sub-routes
+  // (e.g. /explore-studios/[stdioId] keeps "Explore Studios" highlighted).
+  const isActive = (href) => {
+    const current = normalizePath(pathname ?? "")
+    if (href === "/") return current === "/"
+    return current === href || current.startsWith(`${href}/`)
+  }
 
   const handleSignOut = async () => {
     await signOut()
@@ -73,20 +84,23 @@ export default function Navbar() {
 
         {/* Desktop links */}
         <nav className="hidden items-center gap-1 lg:flex">
-          {navLinks.map(({ label, href, active }) => (
-            <a
-              key={label}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={
-                active
-                  ? "rounded-lg bg-[#eef0ff] px-3.5 py-2 text-sm font-semibold text-[#4f46e5]"
-                  : "rounded-lg px-3.5 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
-              }
-            >
-              {label}
-            </a>
-          ))}
+          {navLinks.map(({ label, href }) => {
+            const active = isActive(href)
+            return (
+              <a
+                key={label}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "rounded-lg bg-[#eef0ff] px-3.5 py-2 text-sm font-semibold text-[#4f46e5]"
+                    : "rounded-lg px-3.5 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                }
+              >
+                {label}
+              </a>
+            )
+          })}
         </nav>
 
         {/* Actions */}
@@ -151,21 +165,24 @@ export default function Navbar() {
       {/* Mobile menu */}
       {open && (
         <nav className="border-t border-black/5 bg-white px-6 pt-2 pb-4 lg:hidden">
-          {navLinks.map(({ label, href, active }) => (
-            <Link
-              key={label}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              onClick={() => setOpen(false)}
-              className={
-                active
-                  ? "block rounded-lg bg-[#eef0ff] px-3 py-2.5 text-sm font-semibold text-[#4f46e5]"
-                  : "block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
-              }
-            >
-              {label}
-            </Link>
-          ))}
+          {navLinks.map(({ label, href }) => {
+            const active = isActive(href)
+            return (
+              <Link
+                key={label}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                className={
+                  active
+                    ? "block rounded-lg bg-[#eef0ff] px-3 py-2.5 text-sm font-semibold text-[#4f46e5]"
+                    : "block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                }
+              >
+                {label}
+              </Link>
+            )
+          })}
 
           <div className="mt-3 flex flex-col gap-2 border-t border-black/5 pt-3">
             {isPending ? (

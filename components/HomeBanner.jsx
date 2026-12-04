@@ -1,3 +1,4 @@
+import Link from "next/link"
 import {
   ArrowRight,
   Building2,
@@ -70,13 +71,13 @@ export default function HomeBanner() {
 
         {/* CTAs */}
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <a
-            href="#explore"
+          <Link
+            href="/explore-studios"
             className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#4f46e5] px-6 text-sm font-semibold text-white shadow-lg shadow-[#4f46e5]/30 transition-colors hover:bg-[#4338ca]"
           >
             Explore Studios
             <ArrowRight className="size-4" />
-          </a>
+          </Link>
           <a
             href="#host"
             className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
