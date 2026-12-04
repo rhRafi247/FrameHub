@@ -14,7 +14,9 @@ import {
   TextField,
 } from "@heroui/react"
 import { Aperture, Check, Eye, EyeOff, Star, UserRound } from "lucide-react"
-import { signUp } from "@/app/lib/auth-client"
+import { signUp, signIn } from "@/app/lib/auth-client"
+
+import { createAuthClient } from "better-auth/client"
 
 const inputBase =
   "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 transition-colors placeholder:text-gray-400 hover:border-gray-300 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 data-[invalid=true]:border-red-500 data-[invalid=true]:focus:border-red-500 data-[invalid=true]:focus:ring-red-500/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:hover:border-zinc-600"
@@ -67,6 +69,13 @@ export default function RegisterPage() {
   }
 
   const previewUrl = /^https?:\/\/.+/i.test(photoUrl) ? photoUrl : ""
+
+ const authClient = createAuthClient()
+  const handleGoogle = async () => {
+    const data = await authClient.signIn.social({
+      provider: "google",
+    })
+  }
 
   return (
     <section className="min-h-[calc(100vh-72px)] bg-[#f7f8fe] dark:bg-zinc-950">
@@ -363,6 +372,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3">
               <Button
                 type="button"
+                onClick={handleGoogle}
                 variant="outline"
                 className="h-11 gap-2.5 rounded-xl border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
