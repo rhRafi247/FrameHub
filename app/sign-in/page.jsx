@@ -15,8 +15,7 @@ import {
 import { Aperture, Eye, EyeOff } from "lucide-react"
 import { signIn } from "@/app/lib/auth-client"
 
-import { createAuthClient } from "better-auth/client";
-const authClient = createAuthClient();
+import { createAuthClient } from "better-auth/client"
 
 export default function SignIn() {
   const [isVisible, setIsVisible] = useState(false)
@@ -35,16 +34,25 @@ export default function SignIn() {
       callbackURL: "/",
     })
     if (error) {
-      setErrorMsg(error.message ?? "Could not sign in — check your email and password.")
+      setErrorMsg(
+        error.message ?? "Could not sign in — check your email and password."
+      )
       return
     }
     router.push("/")
   }
-  
-  const handleGoogle = async()=>{
+
+  const authClient = createAuthClient()
+  const handleGoogle = async () => {
     const data = await authClient.signIn.social({
-    provider: "google",
-  });
+      provider: "google",
+    })
+  }
+
+  const handleGithub = async()=>{
+    const data = await authClient.signIn.social({
+        provider: "github"
+    })
   }
 
   return (
@@ -71,7 +79,6 @@ export default function SignIn() {
 
         {/* Sign In Form */}
         <Form className="flex w-full flex-col gap-4" onSubmit={handleSubmit}>
-
           <TextField
             isRequired
             name="email"
@@ -89,7 +96,11 @@ export default function SignIn() {
           </TextField>
 
           {/* Password Field */}
-          <TextField isRequired name="password" type={isVisible ? "text" : "password"}>
+          <TextField
+            isRequired
+            name="password"
+            type={isVisible ? "text" : "password"}
+          >
             <Label>Password</Label>
             <div className="relative flex w-full items-center">
               <Input
@@ -177,6 +188,7 @@ export default function SignIn() {
 
           <Button
             type="button"
+            onClick={handleGithub}
             variant="outline"
             className="flex w-full items-center justify-center gap-2 font-medium"
           >
