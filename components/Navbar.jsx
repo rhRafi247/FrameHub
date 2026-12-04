@@ -62,17 +62,14 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1360px] items-center justify-between gap-6 px-6 sm:px-10 lg:h-[72px]">
         {/* Logo */}
-        <a href="#" className="flex shrink-0 items-center gap-2.5">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <span className="flex size-8 items-center justify-center rounded-lg bg-[#111827] text-white">
             <Aperture className="size-4.5" strokeWidth={2.25} />
           </span>
           <span className="text-lg font-bold tracking-tight text-gray-900">
             FrameHub
           </span>
-          <span className="hidden rounded-md bg-[#eef0ff] px-2 py-1 text-[10px] font-bold tracking-[0.12em] text-[#4f46e5] uppercase sm:inline">
-            Marketplace
-          </span>
-        </a>
+        </Link>
 
         {/* Desktop links */}
         <nav className="hidden items-center gap-1 lg:flex">
