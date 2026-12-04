@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronDown, Image as ImageIcon, Lock, Sparkles } from "lucide-react"
+import { authClient } from "@/app/lib/auth-client"
 
 const categories = [
   "Photo Studio",
@@ -37,12 +38,16 @@ const inputBase =
   "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-shadow focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 focus:outline-none"
 
 export default function AddStudioForm() {
-
+  const { data: session } = authClient.useSession()
+  console.log(session)
   async function handleSubmit(e) {
     e.preventDefault()
 
     const formData = new FormData(e.currentTarget)
     const data = Object.fromEntries(formData.entries())
+
+    // চেক করার জন্য কনসোলে দেখতে পারেন (এখানে ownerName ও ownerEmail থাকবে না)
+    console.log("Submitted Data:", data)
 
     const res = await fetch(`http://localhost:5000/studio`, {
       method: "POST",
@@ -200,7 +205,7 @@ export default function AddStudioForm() {
               </span>
             </label>
 
-            {/* Contact Email (নতুন যোগ করা ফিল্ড) */}
+            {/* Contact Email */}
             <label className="block">
               <span className="flex items-center gap-1 text-sm font-bold text-gray-900">
                 Login Email <span className="text-[#4f46e5]">*</span>
@@ -208,7 +213,8 @@ export default function AddStudioForm() {
               <input
                 type="email"
                 name="email"
-                required
+                readOnly
+                defaultValue={session?.user.email || ""}
                 placeholder="studio@example.com"
                 className={`mt-2 ${inputBase}`}
               />
@@ -271,7 +277,7 @@ export default function AddStudioForm() {
               />
             </label>
 
-            {/* Read-only host */}
+            {/* Read-only host (নিরাপদভাবে ফর্ম সাবমিশন থেকে বাদ দেওয়া হয়েছে) */}
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-5">
               <p className="flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-gray-500 uppercase">
                 <Lock className="size-3.5" />
@@ -284,9 +290,8 @@ export default function AddStudioForm() {
                   </span>
                   <input
                     type="text"
-                    name="ownerName"
-                    defaultValue={currentUser.name}
-                    readOnly
+                    value={session?.user.name || ""}
+                    disabled
                     className="mt-2 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm text-gray-500 select-none"
                   />
                 </label>
@@ -294,9 +299,8 @@ export default function AddStudioForm() {
                   <span className="text-sm font-bold text-gray-900">Email</span>
                   <input
                     type="email"
-                    name="ownerEmail"
-                    defaultValue={currentUser.email}
-                    readOnly
+                    value={session?.user.email || ""}
+                    disabled
                     className="mt-2 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm text-gray-500 select-none"
                   />
                 </label>

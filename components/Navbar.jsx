@@ -10,7 +10,7 @@ const navLinks = [
   { label: "Home", href: "/", active: true },
   { label: "Explore Studios", href: "/explore-studios" },
   { label: "Booking List", href: "/booking-list" },
-  { label: "Add Studio", href: "/add-studio" },
+  { label: "My Studio", href: "/my-studio" },
   { label: "About Us", href: "#about" },
 ]
 
