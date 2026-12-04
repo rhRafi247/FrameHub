@@ -77,6 +77,12 @@ export default function RegisterPage() {
     })
   }
 
+  const handleGithub = async()=>{
+      const data = await authClient.signIn.social({
+          provider: "github"
+      })
+    }
+
   return (
     <section className="min-h-[calc(100vh-72px)] bg-[#f7f8fe] dark:bg-zinc-950">
       <div className="flex min-h-[calc(100vh-72px)] flex-col lg:flex-row">
@@ -399,6 +405,7 @@ export default function RegisterPage() {
 
               <Button
                 type="button"
+                onClick={handleGithub}
                 variant="outline"
                 className="h-11 gap-2.5 rounded-xl border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
