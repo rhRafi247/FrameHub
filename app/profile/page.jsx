@@ -73,14 +73,18 @@ export default async function Profile() {
     ),
   ])
 
+  const createdAtDate = sessionUser.createdAt
+    ? new Date(sessionUser.createdAt)
+    : null
   const user = {
     name: sessionUser.name || "",
     email,
     image: sessionUser.image || "",
     emailVerified: Boolean(sessionUser.emailVerified),
-    createdAt: sessionUser.createdAt
-      ? new Date(sessionUser.createdAt).toISOString()
-      : null,
+    createdAt:
+      createdAtDate && !Number.isNaN(createdAtDate.getTime())
+        ? createdAtDate.toISOString()
+        : null,
   }
 
   return (

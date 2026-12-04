@@ -70,8 +70,8 @@ export default async function MyStudio() {
               No studios listed yet
             </h3>
             <p className="mt-1.5 max-w-sm text-sm text-gray-500">
-              You haven't added any studio spaces yet. List your first space
-              and start receiving bookings.
+              You haven&apos;t added any studio spaces yet. List your first
+              space and start receiving bookings.
             </p>
             <Link
               href="/add-studio"

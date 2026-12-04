@@ -11,7 +11,6 @@ const navLinks = [
   { label: "Explore Studios", href: "/explore-studios" },
   { label: "Booking List", href: "/booking-list" },
   { label: "My Studio", href: "/my-studio" },
-  { label: "About Us", href: "#about" },
 ]
 
 function UserAvatar({ user, failedImageSrc, onImageError }) {

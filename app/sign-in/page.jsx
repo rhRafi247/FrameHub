@@ -15,6 +15,9 @@ import {
 import { Aperture, Eye, EyeOff } from "lucide-react"
 import { signIn } from "@/app/lib/auth-client"
 
+import { createAuthClient } from "better-auth/client";
+const authClient = createAuthClient();
+
 export default function SignIn() {
   const [isVisible, setIsVisible] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
@@ -36,6 +39,12 @@ export default function SignIn() {
       return
     }
     router.push("/")
+  }
+  
+  const handleGoogle = async()=>{
+    const data = await authClient.signIn.social({
+    provider: "google",
+  });
   }
 
   return (
@@ -141,6 +150,7 @@ export default function SignIn() {
         <div className="grid grid-cols-2 gap-3">
           <Button
             type="button"
+            onClick={handleGoogle}
             variant="outline"
             className="flex w-full items-center justify-center gap-2 font-medium"
           >
