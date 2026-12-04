@@ -25,12 +25,14 @@ function UserAvatar({ user, failedImageSrc, onImageError }) {
     return (
       // User photo URLs from sign-up can come from any host not listed in next.config.ts.
       // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <Link href={'/profile'}>
+        <img
         src={user.image}
         alt={user.name || "User avatar"}
         onError={() => onImageError(user.image)}
         className="size-8 shrink-0 rounded-full border border-gray-200 object-cover"
       />
+      </Link>
     )
   }
 
