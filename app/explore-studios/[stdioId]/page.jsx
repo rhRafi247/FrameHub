@@ -14,13 +14,23 @@ import {
 import BookingCard from "@/components/BookingCard";
 import StudioCard from "@/components/StudioCard";
 import { demoStats } from "@/lib/studioStats";
+import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
+
 
 const API_URL = "http://localhost:5000/studio/";
 
 // Cached per-request so the page and generateMetadata share one fetch.
 const getStudio = cache(async (id) => {
+  
+
   try {
-    const res = await fetch(`${API_URL}${id}`, { cache: "no-store" });
+    const token = await getTokenFromServer()
+    
+    const res = await fetch(`${API_URL}${id}`, { cache: "no-store",
+      headers: {
+        authorization: `Bearer ${token}`
+      }
+    });
     if (!res.ok) return null;
     return await res.json();
   } catch {

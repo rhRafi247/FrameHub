@@ -3,6 +3,8 @@
 import { ChevronDown, Image as ImageIcon, Lock, Sparkles } from "lucide-react"
 import { authClient } from "@/app/lib/auth-client"
 
+import { getTokenFromClient } from "@/app/lib/getTokenFromClient"
+
 
 const categories = [
   "Photo Studio",
@@ -47,11 +49,13 @@ export default function AddStudioForm() {
     const formData = new FormData(e.currentTarget)
     const data = Object.fromEntries(formData.entries())
 
+    const token = await getTokenFromClient();
 
     const res = await fetch(`http://localhost:5000/studio`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        authorization: `Bearer ${token}`
       },
       body: JSON.stringify(data),
     })

@@ -1,8 +1,10 @@
-import Image from "next/image";
-import { CircleCheck, Heart, MapPin, Star } from "lucide-react";
+import Image from "next/image"
+import Link from "next/link"
+import { CircleCheck, Heart, MapPin, Star } from "lucide-react"
 
 export default function SpaceCard({ space }) {
   const {
+    id,
     category,
     title,
     location,
@@ -11,10 +13,10 @@ export default function SpaceCard({ space }) {
     price,
     description,
     image,
-  } = space;
+  } = space
 
   return (
-    <article className="group overflow-hidden rounded-2xl bg-white shadow-sm transition-shadow hover:shadow-xl">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-shadow hover:shadow-xl">
       {/* Image */}
       <div className="relative aspect-[16/10] overflow-hidden">
         <Image
@@ -41,7 +43,7 @@ export default function SpaceCard({ space }) {
       </div>
 
       {/* Body */}
-      <div className="p-5">
+      <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-gray-500">
             <MapPin className="size-4 shrink-0" />
@@ -59,19 +61,21 @@ export default function SpaceCard({ space }) {
         </h3>
         <p className="mt-1.5 truncate text-sm text-gray-500">{description}</p>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
-          <p className="flex items-baseline gap-1">
-            <span className="text-xl font-bold text-gray-900">${price}</span>
-            <span className="text-sm text-gray-500">/ hr</span>
-          </p>
-          <a
-            href="#"
-            className="rounded-lg bg-[#eef0ff] px-4 py-2.5 text-sm font-bold text-[#4f46e5] transition-colors hover:bg-[#e0e4ff]"
-          >
-            View Details
-          </a>
+        <div className="mt-auto pt-4">
+          <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
+            <p className="flex items-baseline gap-1">
+              <span className="text-xl font-bold text-gray-900">${price}</span>
+              <span className="text-sm text-gray-500">/ hr</span>
+            </p>
+            <Link
+              href={id ? `/explore-studios/${id}` : "#"}
+              className="rounded-lg bg-[#eef0ff] px-4 py-2.5 text-sm font-bold text-[#4f46e5] transition-colors hover:bg-[#e0e4ff]"
+            >
+              View Details
+            </Link>
+          </div>
         </div>
       </div>
     </article>
-  );
+  )
 }

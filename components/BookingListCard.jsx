@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react"
 import { authClient } from "@/app/lib/auth-client"
+import { getTokenFromClient } from "@/app/lib/getTokenFromClient"
 
 export default function BookingListCard({ booking, onDeleted }) {
   const {
@@ -54,11 +55,15 @@ export default function BookingListCard({ booking, onDeleted }) {
       }
 
       // ২. বুকিংয়ের _id এবং ইউজারের email দুটোই ব্যাকএন্ডে পাঠানো
+      const token = await getTokenFromClient()
       const res = await fetch(
         `http://localhost:5000/studio-booking/${_id}?email=${encodeURIComponent(userEmail)}`,
         {
           method: "DELETE",
           credentials: "include",
+          headers: {
+            authorization: `Bearer ${token}`
+          }
         }
       )
 

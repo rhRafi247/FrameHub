@@ -3,6 +3,10 @@
 import { useState } from "react"
 import { CheckCircle2, ShieldCheck, Users } from "lucide-react"
 import { authClient } from "@/app/lib/auth-client"
+import { getTokenFromClient } from "@/app/lib/getTokenFromClient"
+
+
+
 const hourOptions = [1, 2, 3, 4, 6, 8, 12]
 
 export default function BookingCard({ hourlyRate, deposit, capacity, studio }) {
@@ -22,11 +26,14 @@ export default function BookingCard({ hourlyRate, deposit, capacity, studio }) {
       ...restOfStudio,
       userEmail
     }
-    console.log(bookingData)
+    
+    const token = await getTokenFromClient();
+
     const res = fetch('http://localhost:5000/studio-booking', {
       method: "POST",
       headers: {
-        'Content-Type':'application/json'
+        'Content-Type':'application/json',
+        authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(bookingData)
     })

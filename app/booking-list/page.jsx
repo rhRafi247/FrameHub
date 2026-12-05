@@ -4,6 +4,7 @@ import { Lock } from "lucide-react"
 
 import { auth } from "@/app/lib/auth"
 import BookingListClient from "@/components/BookingListClient"
+import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
 
 export const metadata = {
   title: "Booking List | FrameHub",
@@ -19,9 +20,15 @@ export default async function BookingList() {
   let fetchError = false
 
   try {
+    const token = await getTokenFromServer()
+
     const res = await fetch(
       `http://localhost:5000/studio-booking/${encodeURIComponent(email)}`,
-      { cache: "no-store" }
+      { cache: "no-store",
+        headers: {
+          authorization: `Bearer ${token}`
+        }
+      }
     )
     if (res.ok) {
       const data = await res.json()

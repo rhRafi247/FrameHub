@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { ChevronDown, Save, X } from "lucide-react"
+import { getTokenFromClient } from "@/app/lib/getTokenFromClient"
 
 const categories = [
   "Photo Studio",
@@ -30,10 +31,14 @@ export default function EditStudioModal({ studio, isOpen, onClose }) {
     const updatedData = Object.fromEntries(formData.entries())
 
     try {
+      const token = await getTokenFromClient()
+      console.log(token)
+
       const res = await fetch(`http://localhost:5000/studio/${studio._id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          authorization: `Bearer ${token}`
         },
         body: JSON.stringify(updatedData),
       })

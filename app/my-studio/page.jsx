@@ -3,6 +3,8 @@ import { headers } from "next/headers"
 import Link from "next/link"
 import { Building2, Plus } from "lucide-react"
 import MyStudioCard from "@/components/MyStudioCard"
+import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
+
 
 export default async function MyStudio() {
   const session = await auth.api.getSession({
@@ -14,8 +16,12 @@ export default async function MyStudio() {
 
   if (userEmail) {
     try {
+      const token = await getTokenFromServer()
       const res = await fetch(`http://localhost:5000/studios/${userEmail}`, {
         cache: "no-store",
+        headers: {
+          authorization: `Bearer ${token}`
+        }
       })
       if (res.ok) {
         const data = await res.json()
