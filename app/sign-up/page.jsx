@@ -16,8 +16,6 @@ import {
 import { Aperture, Check, Eye, EyeOff, Star, UserRound } from "lucide-react"
 import { signUp, signIn } from "@/app/lib/auth-client"
 
-import { createAuthClient } from "better-auth/client"
-
 const inputBase =
   "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 transition-colors placeholder:text-gray-400 hover:border-gray-300 focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 data-[invalid=true]:border-red-500 data-[invalid=true]:focus:border-red-500 data-[invalid=true]:focus:ring-red-500/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:hover:border-zinc-600"
 
@@ -70,18 +68,25 @@ export default function RegisterPage() {
 
   const previewUrl = /^https?:\/\/.+/i.test(photoUrl) ? photoUrl : ""
 
- const authClient = createAuthClient()
   const handleGoogle = async () => {
-    const data = await authClient.signIn.social({
+    setErrorMsg("")
+    const { error } = await signIn.social({
       provider: "google",
     })
+    if (error) {
+      setErrorMsg(error.message ?? "Google sign-up failed — check the OAuth configuration.")
+    }
   }
 
-  const handleGithub = async()=>{
-      const data = await authClient.signIn.social({
-          provider: "github"
-      })
+  const handleGithub = async () => {
+    setErrorMsg("")
+    const { error } = await signIn.social({
+      provider: "github",
+    })
+    if (error) {
+      setErrorMsg(error.message ?? "GitHub sign-up failed — check the OAuth configuration.")
     }
+  }
 
   return (
     <section className="min-h-[calc(100vh-72px)] bg-[#f7f8fe] dark:bg-zinc-950">

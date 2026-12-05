@@ -17,7 +17,7 @@ export default async function MyStudio() {
   if (userEmail) {
     try {
       const token = await getTokenFromServer()
-      const res = await fetch(`http://localhost:5000/studios/${userEmail}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/studios/${userEmail}`, {
         cache: "no-store",
         headers: {
           authorization: `Bearer ${token}`

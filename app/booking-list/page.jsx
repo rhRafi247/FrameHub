@@ -1,6 +1,4 @@
-import Link from "next/link"
 import { headers } from "next/headers"
-import { Lock } from "lucide-react"
 
 import { auth } from "@/app/lib/auth"
 import BookingListClient from "@/components/BookingListClient"
@@ -23,7 +21,7 @@ export default async function BookingList() {
     const token = await getTokenFromServer()
 
     const res = await fetch(
-      `http://localhost:5000/studio-booking/${encodeURIComponent(email)}`,
+      `${process.env.NEXT_PUBLIC_APP_URL}/studio-booking/${encodeURIComponent(email)}`,
       { cache: "no-store",
         headers: {
           authorization: `Bearer ${token}`

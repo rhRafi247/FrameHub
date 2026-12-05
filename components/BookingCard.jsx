@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { CheckCircle2, ShieldCheck, Users } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ShieldCheck, Users } from "lucide-react"
 import { authClient } from "@/app/lib/auth-client"
 import { getTokenFromClient } from "@/app/lib/getTokenFromClient"
 
@@ -12,31 +13,53 @@ const hourOptions = [1, 2, 3, 4, 6, 8, 12]
 export default function BookingCard({ hourlyRate, deposit, capacity, studio }) {
   const [hours, setHours] = useState(4)
   const [requested, setRequested] = useState(false)
+  const [errorMsg, setErrorMsg] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const router = useRouter()
 
   const rate = Number(hourlyRate) || 0
   const fee = Number(deposit) || 0
   const total = rate * hours
 
-  const {_id, ...restOfStudio} = studio
-  const handleBooking = async()=>{
-    const { data: session, error } = await authClient.getSession()
-    const userEmail = session?.user.email
-    console.log(session)
-    const bookingData = {
-      ...restOfStudio,
-      userEmail
-    }
-    
-    const token = await getTokenFromClient();
+  const handleBooking = async () => {
+    setErrorMsg("")
+    setSubmitting(true)
+    try {
+      const { data: session } = await authClient.getSession()
+      const userEmail = session?.user?.email
+      if (!userEmail) {
+        router.push("/sign-in")
+        return
+      }
 
-    const res = fetch('http://localhost:5000/studio-booking', {
-      method: "POST",
-      headers: {
-        'Content-Type':'application/json',
-        authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(bookingData)
-    })
+      const token = await getTokenFromClient()
+      const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/studio-booking`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        // _id is stripped by JSON.stringify (undefined) so booking the same
+        // studio twice can't collide; studioId powers the "View Studio" link.
+        body: JSON.stringify({
+          ...studio,
+          _id: undefined,
+          studioId: studio._id,
+          userEmail,
+        }),
+      })
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        setErrorMsg(data?.msg || data?.message || "Could not add this studio — please try again.")
+        return
+      }
+      setRequested(true)
+    } catch {
+      setErrorMsg("Could not reach the booking service — is the backend running on port 5000?")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -83,17 +106,29 @@ export default function BookingCard({ hourlyRate, deposit, capacity, studio }) {
       {/* CTA */}
       <button
         type="button"
-        onClick={()=>handleBooking()}
-        className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
+        disabled={submitting}
+        onClick={handleBooking}
+        className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-60 ${
           requested
             ? "cursor-default bg-[#ecfdf5] text-[#059669]"
             : "bg-[#4f46e5] text-white shadow-sm shadow-[#4f46e5]/25 hover:bg-[#4338ca]"
         }`}
       >
-        Add to Book List
+        {requested
+          ? "Added to Book List ✓"
+          : submitting
+            ? "Adding…"
+            : "Add to Book List"}
       </button>
 
-      
+      {errorMsg && (
+        <p
+          role="alert"
+          className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+        >
+          {errorMsg}
+        </p>
+      )}
 
       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-gray-400">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#4f46e5]" />

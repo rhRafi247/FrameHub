@@ -57,7 +57,7 @@ export default function BookingListCard({ booking, onDeleted }) {
       // ২. বুকিংয়ের _id এবং ইউজারের email দুটোই ব্যাকএন্ডে পাঠানো
       const token = await getTokenFromClient()
       const res = await fetch(
-        `http://localhost:5000/studio-booking/${_id}?email=${encodeURIComponent(userEmail)}`,
+        `${process.env.NEXT_PUBLIC_APP_URL}/studio-booking/${_id}?email=${encodeURIComponent(userEmail)}`,
         {
           method: "DELETE",
           credentials: "include",

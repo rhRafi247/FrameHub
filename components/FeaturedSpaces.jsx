@@ -24,7 +24,7 @@ export default function FeaturedSpaces() {
   useEffect(() => {
     async function fetchFeaturedStudios() {
       try {
-        const res = await fetch("http://localhost:5000/featured-studios")
+        const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/featured-studios`)
         if (!res.ok) throw new Error("Failed to fetch featured studios")
         const data = await res.json()
 

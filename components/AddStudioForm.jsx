@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { ChevronDown, Image as ImageIcon, Lock, Sparkles } from "lucide-react"
 import { authClient } from "@/app/lib/auth-client"
 
@@ -32,33 +33,61 @@ const amenitiesList = [
   "Restrooms",
 ]
 
-const currentUser = {
-  name: "Avery Chen",
-  email: "avery.chen@framehub.com",
-}
-
 const inputBase =
   "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-shadow focus:border-[#4f46e5] focus:ring-2 focus:ring-[#4f46e5]/20 focus:outline-none"
 
 export default function AddStudioForm() {
   const { data: session } = authClient.useSession()
+  const [submitState, setSubmitState] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
+    setSubmitState(null)
 
     const formData = new FormData(e.currentTarget)
     const data = Object.fromEntries(formData.entries())
+    // Object.fromEntries keeps only the last checkbox — collect them all.
+    data.amenities = formData.getAll("amenities")
 
-    const token = await getTokenFromClient();
+    setSubmitting(true)
+    try {
+      const token = await getTokenFromClient()
 
-    const res = await fetch(`http://localhost:5000/studio`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify(data),
-    })
+      const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/studio`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(data),
+      })
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => null)
+        setSubmitState({
+          type: "error",
+          message:
+            err?.msg ||
+            err?.message ||
+            "Could not publish the studio — please try again.",
+        })
+        return
+      }
+
+      setSubmitState({
+        type: "success",
+        message: "Studio published! It now shows up in My Studios and Explore.",
+      })
+      e.target.reset()
+    } catch {
+      setSubmitState({
+        type: "error",
+        message: "Could not reach the backend — is it running on port 5000?",
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -83,6 +112,20 @@ export default function AddStudioForm() {
           className="mt-10 rounded-2xl border border-black/5 bg-white p-6 shadow-sm sm:p-8"
         >
           <div className="grid gap-6">
+            {/* Submit result banner */}
+            {submitState && (
+              <p
+                role={submitState.type === "error" ? "alert" : "status"}
+                className={`rounded-xl px-4 py-3 text-sm font-medium ${
+                  submitState.type === "error"
+                    ? "bg-red-50 text-red-700"
+                    : "bg-emerald-50 text-emerald-700"
+                }`}
+              >
+                {submitState.message}
+              </p>
+            )}
+
             {/* Title */}
             <label className="block">
               <span className="flex items-center gap-1 text-sm font-bold text-gray-900">
@@ -217,7 +260,7 @@ export default function AddStudioForm() {
                 type="email"
                 name="email"
                 readOnly
-                defaultValue={session?.user.email || ""}
+                value={session?.user?.email || ""}
                 placeholder="studio@example.com"
                 className={`mt-2 ${inputBase}`}
               />
@@ -248,7 +291,8 @@ export default function AddStudioForm() {
               <legend className="flex items-center gap-1 text-sm font-bold text-gray-900">
                 Amenities <span className="text-[#4f46e5]">*</span>
               </legend>
-              {/* <div className="mt-3 flex flex-wrap gap-2.5">
+              {/* Amenity chips */}
+              <div className="mt-3 flex flex-wrap gap-2.5">
                 {amenitiesList.map((amenity) => (
                   <label
                     key={amenity}
@@ -263,7 +307,7 @@ export default function AddStudioForm() {
                     {amenity}
                   </label>
                 ))}
-              </div> */}
+              </div>
             </fieldset>
 
             {/* Overview */}
@@ -317,9 +361,10 @@ export default function AddStudioForm() {
             <div className="flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center">
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#4f46e5] px-7 text-sm font-semibold text-white shadow-lg shadow-[#4f46e5]/25 transition-colors hover:bg-[#4338ca]"
+                disabled={submitting}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#4f46e5] px-7 text-sm font-semibold text-white shadow-lg shadow-[#4f46e5]/25 transition-colors hover:bg-[#4338ca] disabled:opacity-60"
               >
-                Publish Studio
+                {submitting ? "Publishing…" : "Publish Studio"}
                 <Sparkles className="size-4" />
               </button>
               <button

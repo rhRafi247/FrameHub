@@ -15,8 +15,6 @@ import {
 import { Aperture, Eye, EyeOff } from "lucide-react"
 import { signIn } from "@/app/lib/auth-client"
 
-import { createAuthClient } from "better-auth/client"
-
 export default function SignIn() {
   const [isVisible, setIsVisible] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
@@ -42,17 +40,24 @@ export default function SignIn() {
     router.push("/")
   }
 
-  const authClient = createAuthClient()
   const handleGoogle = async () => {
-    const data = await authClient.signIn.social({
+    setErrorMsg("")
+    const { error } = await signIn.social({
       provider: "google",
     })
+    if (error) {
+      setErrorMsg(error.message ?? "Google sign-in failed — check the OAuth configuration.")
+    }
   }
 
-  const handleGithub = async()=>{
-    const data = await authClient.signIn.social({
-        provider: "github"
+  const handleGithub = async () => {
+    setErrorMsg("")
+    const { error } = await signIn.social({
+      provider: "github",
     })
+    if (error) {
+      setErrorMsg(error.message ?? "GitHub sign-in failed — check the OAuth configuration.")
+    }
   }
 
   return (

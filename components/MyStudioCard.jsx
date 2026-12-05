@@ -3,10 +3,11 @@
 import { useState } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Heart, MapPin, Pencil, Star, Trash2, Users } from "lucide-react"
+import { Heart, MapPin, Star, Users } from "lucide-react"
 import { demoStats } from "@/lib/studioStats"
 import { Button } from "@/components/ui/button"
 import EditStudioModal from "@/components/EditStudioModal"
+import { getTokenFromClient } from "@/app/lib/getTokenFromClient"
 import Link from "next/link"
 
 export default function StudioCard({ studio }) {
@@ -39,8 +40,12 @@ export default function StudioCard({ studio }) {
 
     try {
       setDeleting(true)
-      const res = await fetch(`http://localhost:5000/studio/${_id}`, {
+      const token = await getTokenFromClient()
+      const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/studio/${_id}`, {
         method: "DELETE",
+        headers: {
+          authorization: `Bearer ${token}`,
+        },
       })
       if (res.ok) {
         router.refresh()
@@ -49,6 +54,7 @@ export default function StudioCard({ studio }) {
       }
     } catch (error) {
       console.error(error)
+      alert("Could not reach the backend server.")
     } finally {
       setDeleting(false)
     }
@@ -58,7 +64,7 @@ export default function StudioCard({ studio }) {
     <>
       <article className="group overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-xl">
         {/* Image */}
-        <Link href={`explore-studios/${_id}`}>
+        <Link href={`/explore-studios/${_id}`}>
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
               src={imageUrl}
@@ -78,7 +84,13 @@ export default function StudioCard({ studio }) {
               type="button"
               aria-label={saved ? `Unsave ${title}` : `Save ${title}`}
               aria-pressed={saved}
-              onClick={() => setSaved((v) => !v)}
+              onClick={(e) => {
+                // The card image is wrapped in a Link — don't navigate when
+                // toggling the save/favourite heart.
+                e.preventDefault()
+                e.stopPropagation()
+                setSaved((v) => !v)
+              }}
               className={`absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm transition-colors ${
                 saved ? "text-red-500" : "text-gray-500 hover:text-red-500"
               }`}

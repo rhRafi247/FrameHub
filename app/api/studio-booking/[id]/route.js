@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { auth } from "@/app/lib/auth"
+import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
 
 export async function DELETE(_request, { params }) {
   const session = await auth.api.getSession({
@@ -19,11 +20,16 @@ export async function DELETE(_request, { params }) {
   }
 
   try {
+    const email = encodeURIComponent(session.user.email)
+    const token = await getTokenFromServer()
     const res = await fetch(
-      `http://localhost:5000/studio-booking/${encodeURIComponent(id)}`,
+      `${process.env.NEXT_PUBLIC_APP_URL}/studio-booking/${encodeURIComponent(id)}?email=${email}`,
       {
         method: "DELETE",
         cache: "no-store",
+        headers: {
+          authorization: `Bearer ${token}`,
+        },
       }
     )
 

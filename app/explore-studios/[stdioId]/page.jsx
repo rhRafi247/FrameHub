@@ -14,23 +14,16 @@ import {
 import BookingCard from "@/components/BookingCard";
 import StudioCard from "@/components/StudioCard";
 import { demoStats } from "@/lib/studioStats";
-import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
 
 
-const API_URL = "http://localhost:5000/studio/";
+const API_URL = `${process.env.NEXT_PUBLIC_APP_URL}/studio/`;
 
 // Cached per-request so the page and generateMetadata share one fetch.
+// GET /studio/:id is public on the backend — no session/token needed, so
+// logged-out visitors can open detail pages too.
 const getStudio = cache(async (id) => {
-  
-
   try {
-    const token = await getTokenFromServer()
-    
-    const res = await fetch(`${API_URL}${id}`, { cache: "no-store",
-      headers: {
-        authorization: `Bearer ${token}`
-      }
-    });
+    const res = await fetch(`${API_URL}${id}`, { cache: "no-store" });
     if (!res.ok) return null;
     return await res.json();
   } catch {

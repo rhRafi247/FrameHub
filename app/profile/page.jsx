@@ -4,14 +4,18 @@ import { Lock } from "lucide-react"
 
 import { auth } from "@/app/lib/auth"
 import ProfileClient from "@/components/ProfileClient"
+import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
 
 export const metadata = {
   title: "Profile | FrameHub",
 }
 
-async function fetchCount(url) {
+async function fetchCount(url, token) {
   try {
-    const res = await fetch(url, { cache: "no-store" })
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: { authorization: `Bearer ${token}` },
+    })
     if (!res.ok) return null
     const data = await res.json()
     return Array.isArray(data) ? data.length : 0
@@ -66,10 +70,15 @@ export default async function Profile() {
   }
 
   const email = sessionUser.email
+  const token = await getTokenFromServer()
   const [studioCount, bookingCount] = await Promise.all([
-    fetchCount(`http://localhost:5000/studios/${encodeURIComponent(email)}`),
     fetchCount(
-      `http://localhost:5000/studio-booking/${encodeURIComponent(email)}`
+      `${process.env.NEXT_PUBLIC_APP_URL}/studios/${encodeURIComponent(email)}`,
+      token
+    ),
+    fetchCount(
+      `${process.env.NEXT_PUBLIC_APP_URL}/studio-booking/${encodeURIComponent(email)}`,
+      token
     ),
   ])
 

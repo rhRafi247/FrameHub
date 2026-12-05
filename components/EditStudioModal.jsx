@@ -32,9 +32,8 @@ export default function EditStudioModal({ studio, isOpen, onClose }) {
 
     try {
       const token = await getTokenFromClient()
-      console.log(token)
 
-      const res = await fetch(`http://localhost:5000/studio/${studio._id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/studio/${studio._id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
