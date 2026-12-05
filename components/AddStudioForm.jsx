@@ -3,6 +3,7 @@
 import { ChevronDown, Image as ImageIcon, Lock, Sparkles } from "lucide-react"
 import { authClient } from "@/app/lib/auth-client"
 
+
 const categories = [
   "Photo Studio",
   "Film Stage",
@@ -39,15 +40,13 @@ const inputBase =
 
 export default function AddStudioForm() {
   const { data: session } = authClient.useSession()
-  console.log(session)
+
   async function handleSubmit(e) {
     e.preventDefault()
 
     const formData = new FormData(e.currentTarget)
     const data = Object.fromEntries(formData.entries())
 
-    // চেক করার জন্য কনসোলে দেখতে পারেন (এখানে ownerName ও ownerEmail থাকবে না)
-    console.log("Submitted Data:", data)
 
     const res = await fetch(`http://localhost:5000/studio`, {
       method: "POST",
