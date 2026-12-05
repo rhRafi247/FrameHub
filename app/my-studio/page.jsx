@@ -7,9 +7,14 @@ import { getTokenFromServer } from "@/app/lib/getTokenfromServer"
 
 
 export default async function MyStudio() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
+  let session = null
+  try {
+    session = await auth.api.getSession({
+      headers: await headers(),
+    })
+  } catch (error) {
+    console.error("my-studio: session check failed:", error)
+  }
 
   const userEmail = session?.user?.email
   let studios = []

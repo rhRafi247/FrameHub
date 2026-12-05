@@ -25,9 +25,14 @@ async function fetchCount(url, token) {
 }
 
 export default async function Profile() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
+  let session = null
+  try {
+    session = await auth.api.getSession({
+      headers: await headers(),
+    })
+  } catch (error) {
+    console.error("profile: session check failed:", error)
+  }
 
   const sessionUser = session?.user
 
@@ -70,7 +75,13 @@ export default async function Profile() {
   }
 
   const email = sessionUser.email
-  const token = await getTokenFromServer()
+  let token = null
+  try {
+    token = await getTokenFromServer()
+  } catch (error) {
+    // Counts fall back to "—" in ProfileClient when the fetch 401s.
+    console.error("profile: could not get auth token:", error)
+  }
   const [studioCount, bookingCount] = await Promise.all([
     fetchCount(
       `${process.env.NEXT_PUBLIC_APP_URL}/studios/${encodeURIComponent(email)}`,
