@@ -242,8 +242,7 @@ export default function ProfileClient({ user, studioCount, bookingCount }) {
                   : "bg-amber-50 text-amber-600"
               }`}
             >
-              <BadgeCheck className="size-3.5" />
-              {user.emailVerified ? "Verified account" : "Unverified account"}
+              
             </span>
           </div>
 
